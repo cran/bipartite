@@ -6,7 +6,9 @@
 \description{
 A two dimensional matrix is plotted as a bipartite graph.
 
-This is the older deprecated version of the \link{plotweb} function. If you prefer this version and want to use it instead, you can overwrite \code{plotweb} like this: \code{plotweb <- plotweb_deprecated}.
+This is the older deprecated version of the new \link{plot} function. We moved to assigning each interaction matrix a class \code{bipartite_web} (see vignettes S3Bipartite and PlottingWithBipartite for details). If you want to keep using your old R-code containing the \code{plotweb} functions, you can use this one now, possibly defining your old plotweb as: \code{plotweb <- plotweb_deprecated} if you must. 
+
+Yes, we make this a bit more difficult on purpose: we want to ditch \code{plotweb} altogether in favour of \code{plot.bipartite_web}. Sorry.
 }
 \usage{
 plotweb_deprecated(web,

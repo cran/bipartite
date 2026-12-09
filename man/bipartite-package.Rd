@@ -39,8 +39,8 @@ For an overview of other computing resources, data, books, journals etc. check o
 \tabular{ll}{
 Package: \tab bipartite\cr
 Type: \tab Package\cr
-Version: \tab 2.24\cr
-Date: \tab 2026-03-05\cr
+Version: \tab 3.0\cr
+Date: \tab 2026-12-08\cr
 License: \tab GPL \cr
 }
 }
@@ -49,10 +49,33 @@ License: \tab GPL \cr
 Please see help page \code{\link{versionlog}} for all changes and updates prior to version 2.00. This page will only list most recent changes. 
 
 \itemize{
+  \item 3.0 (8-Dec_2026)
+  This revision is a large step, with user-visible changes in plotting and LLM-revision-based bug fixes. (The code analysis itself can be found on github, and every line of proposed code was checked manually. B12 was rejected as a Claude-induced typo error.)
+  \describe{
+    \item{Use \code{plot} for plotting, deprecating \code{plotweb}.}{Plotting has become more important over the years, in particular when also visualising some trait of the species, e.g. by giving same-trait species the same colour. \pkg{bipartite} now facilitates this, but to do so we had to create a "\code{bipartite_web}"-class (see next entry), which can take up more than the interaction matrix. For this class, the \code{plot}-command is sufficient, and it is much richer in options than the old, now removed \code{plotweb}. }
+    \item{Webs are now S3-class.}{We introduce the class \code{bipartite_web}, which includes the interaction matrix, attributes for higher and lower (\code{\link{higher_attributes}} and \code{\link{lower_attributes}}, each a data frame containing species-level information, e.g. family, traits, external abundances, etc.) and meta-attributes (a named list, e.g. of \code{"type"="pollination"}). The same idea for multiple, similar webs yields a \code{bipartite_webarray}. This facilitates plotting using \code{plot(web)}; old-style plotting using \code{plotweb} will be depredated in some future version. See \code{\link{bipartite_web}} for details and examples.}
+    \item{\code{\link{shuffle.web}}:}{Bug fix! Quote: "\code{out[option[sample(...), ]] <- remains} indexes an \code{arr.ind} matrix of zero cells. When exactly one interaction was left the result dropped to a length-2 vector, so \code{c(row, col)} was reinterpreted as two linear indices and the value was written into two arbitrary cells." Bummer! On a positive not: just two "\code{, drop=F}" fixed this. Since we discourage use of the function, and it is indeed rarely used, this is not too problematic for previous analyses.}
+    \item{\code{\link{dfun}}:}{Bug fix. They say one should not use \code{1:N} but rather \code{seq_len(N)}. Here's what happens if \code{N=0}, which is at the root of this bug: the first code returns \code{1 0}, the second code \code{integer(0)}. In the first case, two "phantom" interactions are added, while in the second they are not. Bummer! It is not exactly clear how strong an effect this had on previous analyses. When re-running the buggy and the corrected version on Safariland, the results were identical. The problem only arises when the algorithm is able to allocate all interactions in the first step, which would be the case only in very small and low-intensity networks. So, we tentatively would argue that only results from small networks are affected, and those are highly uncertain anyway. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{togetherness}}}{Bug fix! When normalised (the default), the code did not normalise each species by its max, but all species by the max of all. That was due to using the \code{\link[vegan]{designdist}} function wrongly. Fix was a simple parallel minimum \code{pmin}. The consequences are starker here than for the two previous fixes, and can easily have increased by a factor of 5 (e.g. togetherness of \code{vazquenc} for lower level from 0.035 to 0.14). I think it is save to say that published values of togetherness, based on \pkg{bipartite}, are \bold{not to be trusted}. (Sorry!) Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{ND}}:}{Bug fix! For some reason that I cannot fathom, I initialised the normalisation constant with 2, rather than 1. Then, when the option to return the "unnormalised" values, it divided by 2, rather than 1, giving wrong degrees. This should affect all computations of "degree" using \code{\link{specieslevel}}. Since it is "only" by a constant of 2, the results of any paper computing degrees using bipartite are not qualitatively affected. To compute wrong values for arguably the simplest index possible is, well, embarassing. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{networklevel}}:}{Bug fix! Two indices were written incorrectly in the "binary" list and hence not returned. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{nested}}:}{Bug fix! My usual struggle with \code{all} vs \code{any} led to all indices being returned, rather than only those desired. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{nullmodel}}}{did not allow properly for non-integer network entries, possibly causing the algorithm to overwrite the quantitative version by the binary one. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{H2fun}}:}{Bug fix! We simulate a large number of webs to find the highest possible H-value, for ranging the observed in [0, 1]. However, the algorithm did not keep the highest H of the simulations but rather a late one. This could potentially change the output of \code{\link{H2fun}} substantially! In reality, however, the first estimate of Hmax is already pretty good, and hence in our tests the best Hmax value is different only at the second, sometimes third decimal point. We thus believe that previously preported H2'-values are not substantially affected. (That said, our tests were anecdotal not systematic.) Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{{nestedness}}}{was removed after years of deprecation. This function originally wrapped the binmatnest-algorithm of Rodriguez-Girones & Santamaria (2006), but since 2022 uses \code{\link[vegan]{nestedtemp}} for the same index.}
+    \item{\code{\link{swap.web}}}{had an "unprotected" \code{while}-loop, which could have run for a long time. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{second.extinct}}}{was not defined for option "both", creating a memory leak and runtime blowup. Option now caught (in sub-function \code{one.second.extinct}). No effect on previous results. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{C.score}}}{was implemented inefficiently, computing all observed combinations of pairs, when for the standardisation only all realised degrees of the two species need to be evaluated. Revised based on code suggested by Anthropic's Claude.)}
+    \item{\code{\link{nest.smdm}}}{was implemented inefficiently, with nested triple for-loops instead of matrix operations. Three helper functions added to do just that within the function. Substantial speed improvement (100-fold for binary, 20-fold for weighted). Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{vaznull}}}{inefficiently re-computed marginal total after every allocated interaction, when it was obvious where they would change. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{clustering_tm}}:}{This is a tricky one. The function was taken (with permission) from Tore Opsahl's now archived \pkg{tnet}. Rather than mildly adapting clustering functionality from one-mode networks, Tore mathematically re-derived a bipartite representation. I cannot say that I understand it, only that I trust it to work. Now Claude suggests to make it more efficient (in runtime and memory use) by re-writing some of the code. Who am I to tell whether that makes sense? Apparently, the output remains the same. So, we decided to use the faster and leaner Claude revision, knowing that the original can be recovered from both tnet and github. Revised based on code suggested by Anthropic's Claude.}
+    \item{\code{\link{LPA_wb_plus}}:}{Bug detected and fix proposed by Sergio Estay! Also, Sergio proposed a speed up for the algorithm, which makes it about 10 times faster and the module finding at least twice as fast. Excellent contribution, many thanks! (There's a longer story here, again, but I would like to first express my gratitude to Sergio for not only finding, but also fixing this bug in code provided by Stephen Beckett. The longer story is related to me not understanding Stephen's code entirely in the first place, and hence struggling with Sergio's fixes. Thus, again, I enrolled AI (ChatGPT in this instance), to help me compare versions of code, test for correctness, speed testing and so forth.)}
+  }
+  
   \item 2.24 (5-Mar-2026)
   \describe{
     \item{Changed definitions of two constants in C++ code of MersenneTwister.h}{for compatibility with C++20, following a bug report by CRAN. Fixed by Tobias Bauer.}
-    \item{Removed bmn5.cc,}{the old binmatnest nestedness algorithm of Rodríguez-Gironés and Santamaría (2006). \code{\link{nestedness}} now calls \pkg{vegan}'s \code{\link[vegan]{nestedtemp}}.}    
+    \item{Removed bmn5.cc,}{the old binmatnest nestedness algorithm of Rodríguez-Gironés and Santamaría (2006). \code{{nestedness}} now calls \pkg{vegan}'s \code{\link[vegan]{nestedtemp}}.}    
     \item{\code{\link{sortweb}} using \code{sorting = "ca"} now works with empty rows/columns.}{Thanks to a contribution from Jake Dalzell.}
     \item{Adding titles in \code{\link{plotweb}} is now possible,}{using the \code{main} argument.}
   }
@@ -78,7 +101,7 @@ Please see help page \code{\link{versionlog}} for all changes and updates prior 
   
   \item 2.20 (19-May-2024)
   \describe{
-    \item{Code changes to}{\code{\link{plotweb}},  \code{\link{plotweb2}}, \code{\link{visweb}} and  \code{\link{compart}} as well as the namespace, due to changes in the  \code{cca}-function in \pkg{vegan}. Many thanks to Jari Oksanen (maintainer of vegan) to provide these patches!}
+    \item{Code changes to}{\code{\link{plotweb}},  \code{plotweb2}, \code{\link{visweb}} and  \code{\link{compart}} as well as the namespace, due to changes in the  \code{cca}-function in \pkg{vegan}. Many thanks to Jari Oksanen (maintainer of vegan) to provide these patches!}
     \item{Added new option \option{effective} to \code{\link{networklevel}}:}{With this option, diversity, H2' and evenness indices are turned into ``effective'' diversity and evenness indices, by exponentiating them. It has been repeatedly argued that Shannon's H is ecologically difficult to interpret and should instead be exponentiated to yield the ``effective number of species, if all were equally abundant'' (e.g. Jost 2006). The same logic goes for evenness (Jost 2010) and, by extension, for H2'. Since H2' then becomes an index with data-dependent upper bound, rather than one on [0,1], this version may not fly. For diversity, exponentiating will yield the same values as indices ``vulnerability'' and ``generality'', which is why we had removed that option from an earlier version (and now it's back). So largely this option is useful for ``interaction evenness'' and for experimenting.} 
   }
 
@@ -287,7 +310,7 @@ Furthermore, due to licensing issues, we copy-pasted several functions from the 
 	\item{Little bug fix in \code{\link{second.extinct}}}{Function failed for argument \option{participant="both"} because I filled the extinction sequence with the wrong number of 0s (to achieve always the same dimensionality of results in repeated runs). Thanks to Carine Emer for reporting!}
 	\item{\code{\link{specieslevel}}}{failed to work for non-matrix data (i.e. \code{data.frames}). It now coerces \code{data.frames} to \code{matrix} as a first step and hence should work also on \code{data.frame}s. Thanks to Marina Wolowski for drawing our attention to this problem.}
 	\item{Minor bug fix in \code{\link{dfun}}:}{When external abundances were provided with a 0 in it, \code{dfun} could throw up \code{Inf}-values. Reported by Indrani Singh and fixed by Jochen Fründ.}
-	\item{Settings for functions called by \code{\link{nested}}}{are now enshrined in stone. The initial reason was to set only the default for one function (\code{\link{nestedness}}) to a faster setting (\option{null.models=FALSE}), but then I decided to restrict all settings to the defaults of the functions called (except for this one option).}
+	\item{Settings for functions called by \code{\link{nested}}}{are now enshrined in stone. The initial reason was to set only the default for one function (\code{nestedness}) to a faster setting (\option{null.models=FALSE}), but then I decided to restrict all settings to the defaults of the functions called (except for this one option).}
 	\item{Bug fix for the rarely used function \code{\link{null.t.test}}:}{Did not work if only one index was given.}
 
 } % end of describe 2.00
@@ -363,7 +386,7 @@ Vázquez, D.P., Chacoff, N.,P. and  Cagnolo, L. (2009) Evaluating multiple deter
 \examples{
 \dontrun{
 data(Safariland)
-plotweb(Safariland)
+plot(Safariland)
 visweb(Safariland)
 networklevel(Safariland)
 specieslevel(Safariland)

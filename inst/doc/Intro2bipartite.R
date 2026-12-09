@@ -60,27 +60,34 @@ head(c(rownames(small1976), colnames(small1976)), 16)
 
 
 ###################################################
-### code chunk number 8: Intro2bipartite.Rnw:246-248 (eval = FALSE)
+### code chunk number 8: Intro2bipartite.Rnw:240-242
 ###################################################
-## plotweb(motten1982, srt= 90, sorting = "ca")
+mymatrix <- genweb(5,7)
+web <- bipartite_web(mymatrix)
+
+
+###################################################
+### code chunk number 9: Intro2bipartite.Rnw:250-252 (eval = FALSE)
+###################################################
+## plot(motten1982)
 ## visweb(motten1982)
 
 
 ###################################################
-### code chunk number 9: Intro2bipartite.Rnw:270-271 (eval = FALSE)
+### code chunk number 10: Intro2bipartite.Rnw:274-275 (eval = FALSE)
 ###################################################
 ## plotPAC(PAC(motten1982), outby=0.9)
 
 
 ###################################################
-### code chunk number 10: Intro2bipartite.Rnw:286-288 (eval = FALSE)
+### code chunk number 11: Intro2bipartite.Rnw:290-292 (eval = FALSE)
 ###################################################
 ## mod <- computeModules(motten1982)
 ## plotModuleWeb(mod)
 
 
 ###################################################
-### code chunk number 11: Intro2bipartite.Rnw:301-308 (eval = FALSE)
+### code chunk number 12: Intro2bipartite.Rnw:305-312 (eval = FALSE)
 ###################################################
 ## par(mfrow=c(1,2), xpd=T)
 ## sna::gplot(as.one.mode(motten1982, project="higher"), 
@@ -92,34 +99,34 @@ head(c(rownames(small1976), colnames(small1976)), 16)
 
 
 ###################################################
-### code chunk number 12: Intro2bipartite.Rnw:371-373
+### code chunk number 13: Intro2bipartite.Rnw:375-377
 ###################################################
 networklevel(bezerra2009, index=c("ISA", "weighted NODF", "Fisher alpha"), 
              SAmethod="log")
 
 
 ###################################################
-### code chunk number 13: Intro2bipartite.Rnw:401-403
+### code chunk number 14: Intro2bipartite.Rnw:405-407
 ###################################################
 grouplevel(bezerra2009, level="both", index=c("mean number of links", "weighted 
      cluster coefficient", "effective partners", "niche overlap"), dist="bray")
 
 
 ###################################################
-### code chunk number 14: Intro2bipartite.Rnw:416-417
+### code chunk number 15: Intro2bipartite.Rnw:420-421
 ###################################################
 str(linklevel(bezerra2009, index=c("dependence", "endpoint")))
 
 
 ###################################################
-### code chunk number 15: Intro2bipartite.Rnw:448-450
+### code chunk number 16: Intro2bipartite.Rnw:452-454
 ###################################################
 specieslevel(bezerra2009, level="lower", index=c("normalised degree", "PDI", 
       "effective partners"), PDI.normalise=F)
 
 
 ###################################################
-### code chunk number 16: betweenPlot
+### code chunk number 17: betweenPlot
 ###################################################
 data(Safariland)
 
@@ -130,14 +137,15 @@ sna::gplot(as.one.mode(Safariland, project="lower"), label=rownames(Safariland))
 
 
 ###################################################
-### code chunk number 17: Intro2bipartite.Rnw:502-504
+### code chunk number 18: Intro2bipartite.Rnw:506-509
 ###################################################
 # convert matrix into one-mode edgelist:
-SafPlantsEL <- as.tnet(as.one.mode(Safariland, project="lower"))
+SafPlantsEL <- as.tnet(as.one.mode(Safariland, project="lower"), 
+                       type="weighted two-mode tnet")
 
 
 ###################################################
-### code chunk number 18: Intro2bipartite.Rnw:506-514 (eval = FALSE)
+### code chunk number 19: Intro2bipartite.Rnw:511-519 (eval = FALSE)
 ###################################################
 ## # compute betweenness:
 ## tnet::betweenness_w(SafPlantsEL) # 6
@@ -150,7 +158,7 @@ SafPlantsEL <- as.tnet(as.one.mode(Safariland, project="lower"))
 
 
 ###################################################
-### code chunk number 19: Intro2bipartite.Rnw:518-525 (eval = FALSE)
+### code chunk number 20: Intro2bipartite.Rnw:523-530 (eval = FALSE)
 ###################################################
 ## btws <- cbind("t:betw"=tnet::betweenness_w(SafPlantsEL)[,2],
 ##     "b:BC"=bipartite::BC(Safariland, rescale=F)$lower,
@@ -162,20 +170,13 @@ SafPlantsEL <- as.tnet(as.one.mode(Safariland, project="lower"))
 
 
 ###################################################
-### code chunk number 20: networkPCA (eval = FALSE)
+### code chunk number 21: networkPCA (eval = FALSE)
 ###################################################
 ## web.names <- data(package="bipartite")$results[,3]
 ## data(list=web.names) #loads all webs
 ## # the next step takes around 10 minutes:
 ## netw.indic.webs <- t(sapply(web.names, function(x) networklevel(get(x), 
 ##               index="ALLBUTDD")))
-
-
-###################################################
-### code chunk number 21: load external data
-###################################################
-#load("/Volumes/Macintosh HD/Users/Carsten/Data/aktuell/bipartite/bipartite/vignettes/figures/netw.indic.webs.Rdata")
-load("./figures/netw.indic.webs.Rdata") # loads the files stored above; avoids re-running this time-consuming analysis!
 
 
 ###################################################
@@ -186,19 +187,20 @@ load("./figures/netw.indic.webs.Rdata") # loads the files stored above; avoids r
 
 
 ###################################################
-### code chunk number 23: Intro2bipartite.Rnw:581-582
+### code chunk number 23: load external data
 ###################################################
-summary(PCA.out)
+#load("/Volumes/Macintosh HD/Users/Carsten/Data/aktuell/bipartite/bipartite/vignettes/figures/netw.indic.webs.Rdata")
+load("figures/netw.indic.webs.Rdata") # loads the files stored above; avoids re-running this time-consuming analysis!
 
 
 ###################################################
 ### code chunk number 24: Intro2bipartite.Rnw:586-587
 ###################################################
-PCA.out <- prcomp(netw.indic.webs[,-5], scale.=T)
+summary(PCA.out)
 
 
 ###################################################
-### code chunk number 25: Intro2bipartite.Rnw:589-590
+### code chunk number 25: Intro2bipartite.Rnw:591-592
 ###################################################
 round(PCA.out$rotation[, 1:4], 3)
 
@@ -212,7 +214,7 @@ round(PCA.out$rotation[, 1:4], 3)
 
 
 ###################################################
-### code chunk number 27: Intro2bipartite.Rnw:688-694 (eval = FALSE)
+### code chunk number 27: Intro2bipartite.Rnw:690-696 (eval = FALSE)
 ###################################################
 ## data(Safariland)
 ## Iobs <- nestednodf(Safariland)$statistic[3]
@@ -223,7 +225,7 @@ round(PCA.out$rotation[, 1:4], 3)
 
 
 ###################################################
-### code chunk number 28: Intro2bipartite.Rnw:726-735
+### code chunk number 28: Intro2bipartite.Rnw:728-737
 ###################################################
 weblist <- lapply(c("Safariland", "vazarr", "vazllao", "vazcer", "vazmasc", 
                        "vazmasnc", "vazquec", "vazquenc"), get)
@@ -237,14 +239,14 @@ meandiff <- function(webs){
 
 
 ###################################################
-### code chunk number 29: Intro2bipartite.Rnw:738-740
+### code chunk number 29: Intro2bipartite.Rnw:740-742
 ###################################################
 nulllist <- lapply(weblist, nullmodel, N=1, method="r2d")
 meandiff(weblist)
 
 
 ###################################################
-### code chunk number 30: Intro2bipartite.Rnw:743-748
+### code chunk number 30: Intro2bipartite.Rnw:745-750
 ###################################################
 res <- 1:5000
 for (i in 1:5000){ # takes a few minutes !!
@@ -254,7 +256,7 @@ for (i in 1:5000){ # takes a few minutes !!
 
 
 ###################################################
-### code chunk number 31: Intro2bipartite.Rnw:759-763 (eval = FALSE)
+### code chunk number 31: Intro2bipartite.Rnw:761-765 (eval = FALSE)
 ###################################################
 ## hist(res, xlim=c(-0.3, 0.3), border="white", col="grey")
 ## abline(v=observed, col="red", lwd=2)
@@ -263,7 +265,7 @@ for (i in 1:5000){ # takes a few minutes !!
 
 
 ###################################################
-### code chunk number 32: Intro2bipartite.Rnw:858-861 (eval = FALSE)
+### code chunk number 32: Intro2bipartite.Rnw:860-863 (eval = FALSE)
 ###################################################
 ## library(bipartiteD3)
 ## bipartite_D3(small1976, colouroption = 'brewer', ColourBy = 1, 
@@ -271,9 +273,7 @@ for (i in 1:5000){ # takes a few minutes !!
 
 
 ###################################################
-### code chunk number 33: Intro2bipartite.Rnw:877-879 (eval = FALSE)
+### code chunk number 33: Intro2bipartite.Rnw:879-881 (eval = FALSE)
 ###################################################
 ## library(devtools)
 ## install_github(rep="pedroj/bipartite_plots")
-
-

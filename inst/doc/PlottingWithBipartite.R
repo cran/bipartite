@@ -1,101 +1,76 @@
-## ----eval = FALSE-------------------------------------------------------------
-# install.packages("bipartite")
-
-## ----results = "hide", message = FALSE, cache = FALSE-------------------------
+## ----echo = FALSE, message = FALSE--------------------------------------------
+options(max.print = 10)
 library(bipartite)
-set.seed(123)
-
-## -----------------------------------------------------------------------------
-web <- genweb(N1 = 5, N2 = 6)
-
-## -----------------------------------------------------------------------------
-str(web)
-web
-class(web)
-
-## -----------------------------------------------------------------------------
-colnames(web) <- paste("Higher", 1:6)
-rownames(web) <- paste("Lower", 1:5)
-web
-
-## ----eval = FALSE-------------------------------------------------------------
-# ?Safariland
-
-## -----------------------------------------------------------------------------
-data(Safariland)
-dim(Safariland)
-str(Safariland)
-
-## ----eval = FALSE-------------------------------------------------------------
-# ?plotweb
-
-## ----fig.show="hold"----------------------------------------------------------
-plotweb_deprecated(web)
-plotweb_deprecated(Safariland)
 
 ## ----new_safariland-----------------------------------------------------------
-plotweb(Safariland)
+plot(Safariland)
 
 ## -----------------------------------------------------------------------------
-web2 <- matrix(c(50, 50), ncol = 2)
-plotweb(web2, plot_axes = TRUE)
+web <- bipartite_web(matrix(c(50, 50), ncol = 2))
+plot(web, plot_axes = TRUE)
 
 ## -----------------------------------------------------------------------------
-plotweb(web2, spacing = 0.1, plot_axes = TRUE)
+plot(web, spacing = 0.1, plot_axes = TRUE)
 
 ## -----------------------------------------------------------------------------
-plotweb(web2, spacing = 0.1, text_size = 2)
+plot(web, spacing = 0.1, text_size = 2)
 
 ## ----fig.height=6, fig.width=6------------------------------------------------
-plotweb(Safariland, spacing = "auto", text_size = 0.75)
+plot(Safariland, spacing = "auto", text_size = 0.75)
 
 ## ----web_horizontal-----------------------------------------------------------
-plotweb(web, horizontal = TRUE)
+web <- bipartite_web(genweb(5, 6))
+plot(web, horizontal = TRUE)
 
 ## ----sorting_reverse----------------------------------------------------------
-plotweb(web[rev(rownames(web)), ], horizontal = TRUE)
+plot(web[rev(rownames(web)), ], horizontal = TRUE)
 
 ## ----sorting_all--------------------------------------------------------------
-plotweb(Safariland, horizontal = TRUE, sorting = "dec")
-plotweb(Safariland, horizontal = TRUE, sorting = "inc")
-plotweb(Safariland, horizontal = TRUE, sorting = "ca")
+plot(Safariland, horizontal = TRUE, sorting = "dec")
+plot(Safariland, horizontal = TRUE, sorting = "inc")
+plot(Safariland, horizontal = TRUE, sorting = "ca")
 
 ## -----------------------------------------------------------------------------
-n_lower_species <- nrow(Safariland)
-lower_abundances <- sample(0:100, n_lower_species, replace = TRUE)
-names(lower_abundances) <- rownames(Safariland)
-print(lower_abundances)
+load("Safariland.web.RData")
+Safariland.web
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, 
-        lower_abundances = lower_abundances)
+lower_attributes(Safariland.web)$l_abuns <- sample(0:100,
+                                                   nrow(Safariland.web),
+                                                   replace = TRUE)
+options(max.print = 100)
+lower_attributes(Safariland.web)
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, sorting = "ca", horizontal = TRUE,
-        add_lower_abundances = lower_abundances)
+plot(Safariland.web, sorting = "ca", horizontal = TRUE,
+     lower_abundances = "l_abuns")
 
 ## -----------------------------------------------------------------------------
-n_higher_species <- ncol(Safariland)
-higher_abundances <- sample(0:1000, n_higher_species, replace = TRUE)
-names(higher_abundances) <- colnames(Safariland)
-plotweb(Safariland, sorting = "ca", horizontal = TRUE,
-        higher_abundances = higher_abundances, scaling = "relative")
-plotweb(Safariland, sorting = "ca", horizontal = TRUE,
-        higher_abundances = higher_abundances, scaling = "absolute")
+plot(Safariland.web, sorting = "ca", horizontal = TRUE,
+     add_lower_abundances = "l_abuns")
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, sorting = "ca", horizontal = TRUE,
-        add_lower_abundances = lower_abundances, scaling = "absolute")
+higher_attributes(Safariland.web)$h_abuns <- sample(0:1000,
+                                                    ncol(Safariland.web),
+                                                    replace = TRUE)
+plot(Safariland.web, sorting = "ca", horizontal = TRUE,
+     higher_abundances = "h_abuns", scaling = "relative")
+plot(Safariland.web, sorting = "ca", horizontal = TRUE,
+     higher_abundances = "h_abuns", scaling = "absolute")
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, curved_links = TRUE)
+plot(Safariland.web, sorting = "ca", horizontal = TRUE,
+     add_lower_abundances = "l_abuns", scaling = "absolute")
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, horizontal = TRUE, curved_links = TRUE)
+plot(Safariland, curved_links = TRUE)
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
-        higher_italic = TRUE, lower_italic = TRUE)
+plot(Safariland, horizontal = TRUE, curved_links = TRUE)
+
+## -----------------------------------------------------------------------------
+plot(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
+     higher_italic = TRUE, lower_italic = TRUE)
 
 ## -----------------------------------------------------------------------------
 higher_labels <- colnames(Safariland)
@@ -105,66 +80,71 @@ higher_species_names <- higher_labels[species_name_selector]
 higher_labels[higher_species_names] <- lapply(higher_species_names,
                                               function(x) bquote(italic(.(x))))
 
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
-        higher_labels = higher_labels, lower_italic = TRUE)
+plot(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
+     higher_labels = higher_labels, lower_italic = TRUE)
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE, 
-        higher_labels = higher_labels, lower_italic = TRUE,
-        higher_color = "orange", lower_color = "darkgreen")
-
-
-## -----------------------------------------------------------------------------
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
-        higher_labels = higher_labels, lower_italic = TRUE,
-        lower_color = rainbow(nrow(Safariland)))
-
-## -----------------------------------------------------------------------------
-lower_color <- rep("black", nrow(Safariland))
-names(lower_color) <- rownames(Safariland)
-lower_color["Alstroemeria aurea"] <- "orange"
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
-        higher_labels = higher_labels, lower_italic = TRUE,
-        lower_color = lower_color)
+plot(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
+     higher_labels = higher_labels, lower_italic = TRUE,
+     higher_color = "orange", lower_color = "darkgreen")
 
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
-        higher_labels = higher_labels, lower_italic = TRUE,
-        lower_color = lower_color, link_color = "lower")
+plot(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
+     higher_labels = higher_labels, lower_italic = TRUE,
+     lower_color = rainbow(nrow(Safariland)))
 
 ## -----------------------------------------------------------------------------
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
-        higher_labels = higher_labels, lower_italic = TRUE,
-        higher_color = "orange", lower_color = "darkgreen",
-        link_color = "brown")
+plot(Safariland.web, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
+     higher_labels = higher_labels, lower_italic = TRUE,
+     lower_color = c("Native" = "black", "Exotic" = "orange"),
+     lower_color_attr = "Origin")
+
 
 ## -----------------------------------------------------------------------------
-lower_add_color <- rep("black", nrow(Safariland))
-lower_color <- rep("gray50", nrow(Safariland))
-names(lower_add_color) <- rownames(Safariland)
-names(lower_color) <- rownames(Safariland)
-lower_add_color["Alstroemeria aurea"] <- "darkorange"
-lower_color["Alstroemeria aurea"] <- "orange"
-plotweb(Safariland, sorting = "ca", horizontal = TRUE, 
-        add_lower_abundances = lower_abundances, curved_links = TRUE,
-        higher_labels = higher_labels, higher_color = "grey50",
-        lower_italic = TRUE, lower_color = lower_color,
-        link_color = "lower", lower_add_color = lower_add_color)
+plot(Safariland.web, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
+     higher_labels = higher_labels, lower_italic = TRUE,
+     lower_color = c("Native" = "black", "Exotic" = "orange"),
+     lower_color_attr = "Origin", link_color = "lower")
 
 ## -----------------------------------------------------------------------------
-lower_add_color <- rep("black", nrow(Safariland))
-lower_color <- rep("gray50", nrow(Safariland))
-names(lower_add_color) <- rownames(Safariland)
-names(lower_color) <- rownames(Safariland)
-lower_add_color["Alstroemeria aurea"] <- "darkorange4"
-lower_color["Alstroemeria aurea"] <- "orange"
-plotweb(Safariland, sorting = "ca", horizontal = TRUE,
-        add_lower_abundances = lower_abundances,
-        curved_links = TRUE, higher_labels = higher_labels,
-        higher_color = "grey50", lower_italic = TRUE,
-        lower_color = lower_color, link_color = "lower",
-        link_alpha = 1, higher_border = "black",
-        link_border = "black", lower_border = "black",
-        lower_add_color = lower_add_color)
+plot(Safariland, sorting = "ca", horizontal = TRUE, curved_links = TRUE,
+     higher_labels = higher_labels, lower_italic = TRUE,
+     higher_color = "orange", lower_color = "darkgreen",
+     link_color = "brown")
+
+## -----------------------------------------------------------------------------
+plot(Safariland.web, sorting = "ca", horizontal = TRUE,
+     add_lower_abundances = "l_abuns", curved_links = TRUE,
+     higher_labels = higher_labels, higher_color = "grey50",
+     lower_italic = TRUE,
+     lower_color_attr = "Origin",
+     lower_color = c("Native" = "black", "Exotic" = "orange"),
+     link_color = "lower",
+     lower_add_color = c("Native" = "black", "Exotic" = "darkorange"))
+
+## -----------------------------------------------------------------------------
+plot(Safariland.web, sorting = "ca", horizontal = TRUE,
+     add_lower_abundances = "l_abuns",
+     curved_links = TRUE, higher_labels = higher_labels,
+     higher_color = "grey50", lower_italic = TRUE,
+     lower_color_attr = "Life.form",
+     lower_color = c("Understory tree" = "brown3",
+                     "Herb" = "bisque",
+                     "Shrub" = "darkolivegreen3",
+                     "Vine" = "darkorange"),
+     link_color = "lower", link_alpha = 1, higher_border = "black",
+     link_border = "black", lower_border = "black",
+     lower_add_color = c("Understory tree" = "brown4",
+                         "Herb" = "bisque3",
+                         "Shrub" = "darkolivegreen4",
+                         "Vine" = "darkorange3"))
+
+## -----------------------------------------------------------------------------
+webs <- bipartite_webarray(Safariland, vazarr)
+plot(webs)
+
+## -----------------------------------------------------------------------------
+plot(webs, web1 = "vazarr", web2 = "Safariland", horizontal = TRUE,
+     higher_color = "red", higher_border = FALSE)
 

@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+<meta name="date" content="2026-12-08" />
+
+<title>Object-oriented bipartite</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+<style type="text/css">
+p.abstract{
+text-align: center;
+font-weight: bold;
+}
+div.abstract{
+margin: auto;
+width: 90%;
+}
+</style>
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Object-oriented bipartite</h1>
+<h4 class="author">Tobias Bauer</h4>
+<address class="author_afil">
+Animal Network Ecology, University of
+Hamburg<br><a class="author_email" href="mailto:#"><a href="mailto:tobias.bauer-2@uni-hamburg.de" class="email">tobias.bauer-2@uni-hamburg.de</a></a>
+</address>
+<h4 class="date">December 08, 2026</h4>
+<div class="abstract">
+<p class="abstract">Abstract</p>
+This vignette provides an overview of the new object-oriented
+functionalities of the bipartite package.
+</div>
+
+
+<div id="TOC">
+<h2 id="toc-title">Contents</h2>
+<ul>
+<li><a href="#creating-s3-objects-in-bipartite" id="toc-creating-s3-objects-in-bipartite">Creating S3-objects in
+bipartite</a></li>
+<li><a href="#d-multi-layer-network-objects" id="toc-d-multi-layer-network-objects">3D (multi-layer) network
+objects</a></li>
+<li><a href="#accessing-the-attributes" id="toc-accessing-the-attributes">Accessing the attributes</a>
+<ul>
+<li><a href="#local-and-global-attributes" id="toc-local-and-global-attributes">Local and global
+attributes</a></li>
+</ul></li>
+<li><a href="#replacing-changing-the-attributes" id="toc-replacing-changing-the-attributes">Replacing / changing the
+attributes</a></li>
+<li><a href="#subsetting" id="toc-subsetting">Subsetting</a></li>
+</ul>
+</div>
+
+<div id="creating-s3-objects-in-bipartite" class="section level1">
+<h1>Creating S3-objects in bipartite</h1>
+<p>Starting with version 3.00, the <code>bipartite</code>-package
+enables object-oriented programming (OOP) using the S3 system. To
+understand what that means we will demonstrate the new functionalities
+with the aid of the dataset <code>Safariland</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(bipartite)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">data</span>(Safariland)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">options</span>(<span class="at">max.print =</span> <span class="dv">10</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">class</span>(Safariland)</span></code></pre></div>
+<pre><code>## [1] &quot;bipartite_web&quot; &quot;matrix&quot;        &quot;array&quot;</code></pre>
+<p>As the output above indicates <code>Safariland</code> is now of type
+<code>bipartite_web</code> in addition to the types <code>matrix</code>
+and <code>array</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">str</span>(Safariland)</span></code></pre></div>
+<pre><code>##  &#39;bipartite_web&#39; int [1:9, 1:27] 673 0 0 0 0 0 0 0 0 0 ...
+##  - attr(*, &quot;dimnames&quot;)=List of 2
+##   ..$ : chr [1:9] &quot;Aristotelia chilensis&quot; &quot;Alstroemeria aurea&quot; &quot;Schinus patagonicus&quot; &quot;Berberis darwinii&quot; ...
+##   ..$ : chr [1:27] &quot;Policana albopilosa&quot; &quot;Bombus dahlbomii&quot; &quot;Ruizantheda mutabilis&quot; &quot;Trichophthalma amoena&quot; ...
+##  - attr(*, &quot;lower_attributes&quot;)=&#39;data.frame&#39;: 9 obs. of  0 variables
+##  - attr(*, &quot;higher_attributes&quot;)=&#39;data.frame&#39;:    27 obs. of  0 variables
+##  - attr(*, &quot;meta_attributes&quot;)= list()</code></pre>
+<p>So the dataset in its core is still an integer matrix of size <span class="math inline">\(9\times 27\)</span> with named rows and columns.
+From the help file, we know that the columns represent pollinators and
+the rows represent plant species.</p>
+<p>Sometimes, that’s all the information available about a network. More
+often, however, additional information is available about individual
+nodes or the network as a whole.</p>
+<p>For example, the <code>Safariland</code> data has additional
+information about the plants and pollinators available. We stored this
+data in two separate CSV files and load those into the workspace as
+<code>data.frame</code> objects.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>plant_attributes <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;plant_attributes.csv&quot;</span>, <span class="at">row.names =</span> <span class="dv">1</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>plant_attributes <span class="ot">&lt;-</span> plant_attributes[<span class="fu">rownames</span>(Safariland), ]</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>plant_attributes</span></code></pre></div>
+<pre><code>##                                 Family       Life.form Origin
+## Aristotelia chilensis    Eleocarpaceae Understory tree Native
+## Alstroemeria aurea    Alstroemeriaceae            Herb Native
+## Schinus patagonicus      Anacardiaceae Understory tree Native
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 6 rows ]</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>pollinator_attributes <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;pollinator_attributes.csv&quot;</span>, <span class="at">row.names =</span> <span class="dv">1</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>pollinator_attributes <span class="ot">&lt;-</span> pollinator_attributes[<span class="fu">colnames</span>(Safariland), ]</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>pollinator_attributes</span></code></pre></div>
+<pre><code>##                              Family       Order
+## Policana albopilosa      Colletidae Hymenoptera
+## Bombus dahlbomii             Apidae Hymenoptera
+## Ruizantheda mutabilis    Halictidae Hymenoptera
+## Trichophthalma amoena Nemestrinidae     Diptera
+## Syrphus octomaculatus     Syrphidae     Diptera
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 22 rows ]</code></pre>
+<p>Now we can create a new <code>bipartite_web</code> object combining
+the interaction matrix with the details on the plants and pollinators as
+well as some meta information.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>Safariland.web <span class="ot">&lt;-</span> <span class="fu">bipartite_web</span>(Safariland,</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>                                <span class="at">lower_attributes =</span> plant_attributes,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>                                <span class="at">higher_attributes =</span> pollinator_attributes,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>                                <span class="at">meta_attributes =</span> <span class="fu">list</span>(<span class="st">&quot;type&quot;</span> <span class="ot">=</span> <span class="st">&quot;pollination&quot;</span>))</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="fu">print</span>(Safariland.web)</span></code></pre></div>
+<pre><code>## &lt;bipartite_web object&gt;
+## Dimensions: 9 x 27 
+## -------------------------------------------------- 
+## Higher species attributes:
+##                              Family       Order
+## Policana albopilosa      Colletidae Hymenoptera
+## Bombus dahlbomii             Apidae Hymenoptera
+## Ruizantheda mutabilis    Halictidae Hymenoptera
+## Trichophthalma amoena Nemestrinidae     Diptera
+## Syrphus octomaculatus     Syrphidae     Diptera
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 22 rows ]
+## Lower species attributes:
+##                                 Family       Life.form Origin
+## Aristotelia chilensis    Eleocarpaceae Understory tree Native
+## Alstroemeria aurea    Alstroemeriaceae            Herb Native
+## Schinus patagonicus      Anacardiaceae Understory tree Native
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 6 rows ]
+## Meta attributes:
+## $type
+## [1] &quot;pollination&quot;
+## 
+## -------------------------------------------------- 
+## Matrix:
+##                          Policana albopilosa Bombus dahlbomii
+## Aristotelia chilensis                    673                0
+##                          Ruizantheda mutabilis Trichophthalma amoena
+## Aristotelia chilensis                      110                     0
+##                          Syrphus octomaculatus Manuelia gayi
+## Aristotelia chilensis                        0             0
+##                          Allograpta.Toxomerus Trichophthalma jaffueli Phthiria
+## Aristotelia chilensis                       0                       0        0
+##                          Platycheirus1
+## Aristotelia chilensis                4
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 8 rows and 17 columns ]</code></pre>
+<p><code>Safariland.web</code> could now be stored and shared as a
+single R object containing all relevant information on the dataset.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">save</span>(Safariland.web, <span class="at">file =</span> <span class="st">&quot;Safariland.web.RData&quot;</span>)</span></code></pre></div>
+</div>
+<div id="d-multi-layer-network-objects" class="section level1">
+<h1>3D (multi-layer) network objects</h1>
+<p>Version 3.0 also introduces simple multilayer bipartite networks. The
+S3-class for those is called <code>bipartite_webarray</code> and in its
+core represents a 3D-array, in which the third dimension represents the
+various networks.</p>
+<p>To demonstrate we will combine <code>Safariland</code> with the
+<code>vazarr</code> data set, as they stem from the same field work.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">dim</span>(Safariland)</span></code></pre></div>
+<pre><code>## [1]  9 27</code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">dim</span>(vazarr)</span></code></pre></div>
+<pre><code>## [1] 10 29</code></pre>
+<p>Looking at the dimensions of the two data sets, we see that in
+<code>Safariland</code> 9 plant species and 27 pollinator species were
+recorded, and in <code>vazarr</code> 10 plant species and 29 pollinator
+species were recorded.</p>
+<p>To combine the two we call <code>bipartite_webarray</code> passing
+both as a an argument.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>warray <span class="ot">&lt;-</span> <span class="fu">bipartite_webarray</span>(Safariland, vazarr)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">dim</span>(warray)</span></code></pre></div>
+<pre><code>## [1] 10 41  2</code></pre>
+<p>The new <code>warray</code> object now has three dimensions. The
+first two still represent the plants and pollinators and the third
+represents the two networks. As we can see the first two dimensions have
+been blown up to include the union of all plant and pollinator
+species.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">print</span>(warray)</span></code></pre></div>
+<pre><code>## &lt;bipartite_webarray object&gt;
+## Dimensions: 10 x 41 x 2 
+## Web names: Safariland vazarr 
+## -------------------------------------------------- 
+## Global higher attributes:
+## data frame with 0 columns and 41 rows
+## Global lower attributes:
+## data frame with 0 columns and 10 rows
+## Global meta attributes:
+## list()
+## -------------------------------------------------- 
+## Safariland 
+## Higher attributes:
+## data frame with 0 columns and 41 rows
+## Lower attributes:
+## data frame with 0 columns and 10 rows
+## Meta attributes:
+## list()
+## Matrix:
+##                          Acroceridae Allograpta.Toxomerus Anthaxia
+## Alstroemeria aurea                 0                    1        0
+##                          Bombus dahlbomii Bombus ruderatus Braconidae2
+## Alstroemeria aurea                    154                0           0
+##                          Braconidae3 Camponotus Chalepogenus caeruleus
+## Alstroemeria aurea                 0          0                      0
+##                          Chilicola1
+## Alstroemeria aurea                0
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 9 rows and 31 columns ]
+## -------------------------------------------------- 
+## vazarr 
+## Higher attributes:
+## data frame with 0 columns and 41 rows
+## Lower attributes:
+## data frame with 0 columns and 10 rows
+## Meta attributes:
+## list()
+## Matrix:
+##                          Acroceridae Allograpta.Toxomerus Anthaxia
+## Alstroemeria aurea                 1                    4        2
+##                          Bombus dahlbomii Bombus ruderatus Braconidae2
+## Alstroemeria aurea                      4               30           0
+##                          Braconidae3 Camponotus Chalepogenus caeruleus
+## Alstroemeria aurea                 0          0                      0
+##                          Chilicola1
+## Alstroemeria aurea                1
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 9 rows and 31 columns ]</code></pre>
+<p>From the <code>print</code> output we can tell that the attributes
+are now separated into global attributes describing the whole
+<code>bipartite_webarray</code> and local attributes for each containing
+web.</p>
+<p>To further illustrate the difference we will load the plant and
+pollinator attributes CSV files again, as they contain information on
+all species observed in the field study. They are going to be the global
+higher and lower attributes for our new
+<code>bipartite_webarray</code>.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>pollinator_attributes <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;pollinator_attributes.csv&quot;</span>, <span class="at">row.names =</span> <span class="dv">1</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>plant_attributes <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;plant_attributes.csv&quot;</span>, <span class="at">row.names =</span> <span class="dv">1</span>)</span></code></pre></div>
+<p>In addition we create two data.frames containing a single column with
+an id for the higher species of <code>vazarr</code> and the lower
+species of <code>Safariland</code> respectively. Those will be our local
+attributes.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>vazarr_higher_attributes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(vazarr),</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>                                       <span class="at">row.names =</span> <span class="fu">colnames</span>(vazarr))</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>safariland_lower_attributes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(Safariland),</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>                                          <span class="at">row.names =</span> <span class="fu">rownames</span>(Safariland))</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>warray <span class="ot">&lt;-</span> <span class="fu">bipartite_webarray</span>(Safariland, vazarr,</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>                             <span class="at">global_higher_attributes =</span> pollinator_attributes,</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>                             <span class="at">global_lower_attributes =</span> plant_attributes,</span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>                             <span class="at">global_meta_attributes =</span> <span class="fu">list</span>(<span class="at">type =</span> <span class="st">&quot;pollinaton&quot;</span>),</span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>                             <span class="at">local_higher_attributes =</span> <span class="fu">list</span>(<span class="st">&quot;vazarr&quot;</span> <span class="ot">=</span> vazarr_higher_attributes),</span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>                             <span class="at">local_lower_attributes =</span> <span class="fu">list</span>(<span class="st">&quot;Safariland&quot;</span> <span class="ot">=</span> safariland_lower_attributes))</span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>warray</span></code></pre></div>
+<pre><code>## &lt;bipartite_webarray object&gt;
+## Dimensions: 10 x 41 x 2 
+## Web names: Safariland vazarr 
+## -------------------------------------------------- 
+## Global higher attributes:
+##                           Family       Order
+## Acroceridae          Acroceridae     Diptera
+## Allograpta.Toxomerus   Syrphidae     Diptera
+## Anthaxia             Buprestidae  Coleoptera
+## Bombus dahlbomii          Apidae Hymenoptera
+## Bombus ruderatus          Apidae Hymenoptera
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 36 rows ]
+## Global lower attributes:
+##                                 Family       Life.form Origin
+## Alstroemeria aurea    Alstroemeriaceae            Herb Native
+## Aristotelia chilensis    Eleocarpaceae Understory tree Native
+## Berberis darwinii        Berberidaceae           Shrub Native
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 7 rows ]
+## Global meta attributes:
+## $type
+## [1] &quot;pollinaton&quot;
+## 
+## -------------------------------------------------- 
+## Safariland 
+## Higher attributes:
+## data frame with 0 columns and 41 rows
+## Lower attributes:
+##                          id
+## Alstroemeria aurea        2
+## Aristotelia chilensis     1
+## Berberis darwinii         4
+## Calceolaria crenatiflora  9
+## Cynanchum diemii          6
+## Mutisia decurrens         8
+## Ribes magellanicum        7
+## Rosa eglanteria           5
+## Schinus patagonicus       3
+## Vicia nigricans          NA
+## Meta attributes:
+## list()
+## Matrix:
+##                          Acroceridae Allograpta.Toxomerus Anthaxia
+## Alstroemeria aurea                 0                    1        0
+##                          Bombus dahlbomii Bombus ruderatus Braconidae2
+## Alstroemeria aurea                    154                0           0
+##                          Braconidae3 Camponotus Chalepogenus caeruleus
+## Alstroemeria aurea                 0          0                      0
+##                          Chilicola1
+## Alstroemeria aurea                0
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 9 rows and 31 columns ]
+## -------------------------------------------------- 
+## vazarr 
+## Higher attributes:
+##                        id
+## Acroceridae            27
+## Allograpta.Toxomerus    7
+## Anthaxia                9
+## Bombus dahlbomii        2
+## Bombus ruderatus        4
+## Braconidae2            NA
+## Braconidae3            NA
+## Camponotus             14
+## Chalepogenus caeruleus 16
+## Chilicola1             28
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 31 rows ]
+## Lower attributes:
+## data frame with 0 columns and 10 rows
+## Meta attributes:
+## list()
+## Matrix:
+##                          Acroceridae Allograpta.Toxomerus Anthaxia
+## Alstroemeria aurea                 1                    4        2
+##                          Bombus dahlbomii Bombus ruderatus Braconidae2
+## Alstroemeria aurea                      4               30           0
+##                          Braconidae3 Camponotus Chalepogenus caeruleus
+## Alstroemeria aurea                 0          0                      0
+##                          Chilicola1
+## Alstroemeria aurea                1
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 9 rows and 31 columns ]</code></pre>
+</div>
+<div id="accessing-the-attributes" class="section level1">
+<h1>Accessing the attributes</h1>
+<p>The attributes can be acccessed using the three access functions
+<code>higher_attributes</code>, <code>lower_attributes</code>, and
+<code>meta_attributes</code>. The first two return the underlying
+<code>data.frame</code> the latter the underlying <code>list</code>.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">higher_attributes</span>(Safariland.web)</span></code></pre></div>
+<pre><code>##                              Family       Order
+## Policana albopilosa      Colletidae Hymenoptera
+## Bombus dahlbomii             Apidae Hymenoptera
+## Ruizantheda mutabilis    Halictidae Hymenoptera
+## Trichophthalma amoena Nemestrinidae     Diptera
+## Syrphus octomaculatus     Syrphidae     Diptera
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 22 rows ]</code></pre>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">lower_attributes</span>(Safariland.web)</span></code></pre></div>
+<pre><code>##                                 Family       Life.form Origin
+## Aristotelia chilensis    Eleocarpaceae Understory tree Native
+## Alstroemeria aurea    Alstroemeriaceae            Herb Native
+## Schinus patagonicus      Anacardiaceae Understory tree Native
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 6 rows ]</code></pre>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="fu">meta_attributes</span>(Safariland.web)</span></code></pre></div>
+<pre><code>## $type
+## [1] &quot;pollination&quot;</code></pre>
+<p>On the returned <code>data.frame</code> further selection of rows and
+columns is enabled using the <code>$</code> or <code>[</code>
+operators.</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="fu">higher_attributes</span>(Safariland.web)<span class="sc">$</span>Order</span></code></pre></div>
+<pre><code>##  [1] &quot;Hymenoptera&quot; &quot;Hymenoptera&quot; &quot;Hymenoptera&quot; &quot;Diptera&quot;     &quot;Diptera&quot;    
+##  [6] &quot;Hymenoptera&quot; &quot;Diptera&quot;     &quot;Diptera&quot;     &quot;Diptera&quot;     &quot;Diptera&quot;    
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 17 entries ]</code></pre>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a><span class="fu">higher_attributes</span>(Safariland.web)[<span class="st">&quot;Ruizantheda proxima&quot;</span>, ]</span></code></pre></div>
+<pre><code>##                         Family       Order
+## Ruizantheda proxima Halictidae Hymenoptera</code></pre>
+<div id="local-and-global-attributes" class="section level2">
+<h2>Local and global attributes</h2>
+<p>For <code>bipartite_webarray</code> there is a differentiation
+between the global and local attributes. The global attributes can be
+accessed by simply calling <code>*_attributes</code>:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="fu">higher_attributes</span>(warray)</span></code></pre></div>
+<pre><code>##                           Family       Order
+## Acroceridae          Acroceridae     Diptera
+## Allograpta.Toxomerus   Syrphidae     Diptera
+## Anthaxia             Buprestidae  Coleoptera
+## Bombus dahlbomii          Apidae Hymenoptera
+## Bombus ruderatus          Apidae Hymenoptera
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 36 rows ]</code></pre>
+<p>Acccessing the local attributes however requires the use of the
+<code>web_id</code> argument:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a><span class="fu">higher_attributes</span>(warray, <span class="at">web_id =</span> <span class="st">&quot;vazarr&quot;</span>)</span></code></pre></div>
+<pre><code>##                        id
+## Acroceridae            27
+## Allograpta.Toxomerus    7
+## Anthaxia                9
+## Bombus dahlbomii        2
+## Bombus ruderatus        4
+## Braconidae2            NA
+## Braconidae3            NA
+## Camponotus             14
+## Chalepogenus caeruleus 16
+## Chilicola1             28
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 31 rows ]</code></pre>
+</div>
+</div>
+<div id="replacing-changing-the-attributes" class="section level1">
+<h1>Replacing / changing the attributes</h1>
+<p>Replacing or changing of the attributes is achieved by using
+replacement functions. Which in practice means calling
+<code>*_attributes</code>, selecting the desired column/row/cell and
+replacing it with <code>&lt;- value</code>.</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a><span class="fu">meta_attributes</span>(Safariland.web)<span class="sc">$</span>start_year <span class="ot">&lt;-</span> <span class="dv">1999</span></span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a><span class="fu">meta_attributes</span>(Safariland.web)<span class="sc">$</span>end_year <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a><span class="fu">meta_attributes</span>(Safariland.web)</span></code></pre></div>
+<pre><code>## $type
+## [1] &quot;pollination&quot;
+## 
+## $start_year
+## [1] 1999
+## 
+## $end_year
+## [1] 2000</code></pre>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a><span class="fu">higher_attributes</span>(Safariland.web)<span class="sc">$</span>id <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(Safariland.web)</span>
+<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a><span class="fu">higher_attributes</span>(Safariland.web)</span></code></pre></div>
+<pre><code>##                           Family       Order id
+## Policana albopilosa   Colletidae Hymenoptera  1
+## Bombus dahlbomii          Apidae Hymenoptera  2
+## Ruizantheda mutabilis Halictidae Hymenoptera  3
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 24 rows ]</code></pre>
+</div>
+<div id="subsetting" class="section level1">
+<h1>Subsetting</h1>
+<p><code>bipartite_web</code> objects can be subset in the same way as
+<code>matrix</code> objects. Doing this automatically subsets the higher
+and lower attributes <code>data.frames</code> accordingly.</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>Safariland.web[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span></code></pre></div>
+<pre><code>## &lt;bipartite_web object&gt;
+## Dimensions: 5 x 3 
+## -------------------------------------------------- 
+## Higher species attributes:
+##                           Family       Order id
+## Policana albopilosa   Colletidae Hymenoptera  1
+## Bombus dahlbomii          Apidae Hymenoptera  2
+## Ruizantheda mutabilis Halictidae Hymenoptera  3
+## Lower species attributes:
+##                                 Family       Life.form Origin
+## Aristotelia chilensis    Eleocarpaceae Understory tree Native
+## Alstroemeria aurea    Alstroemeriaceae            Herb Native
+## Schinus patagonicus      Anacardiaceae Understory tree Native
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 2 rows ]
+## Meta attributes:
+## $type
+## [1] &quot;pollination&quot;
+## 
+## $start_year
+## [1] 1999
+## 
+## $end_year
+## [1] 2000
+## 
+## -------------------------------------------------- 
+## Matrix:
+##                       Policana albopilosa Bombus dahlbomii
+## Aristotelia chilensis                 673                0
+## Alstroemeria aurea                      0              154
+## Schinus patagonicus                     0                0
+##                       Ruizantheda mutabilis
+## Aristotelia chilensis                   110
+## Alstroemeria aurea                        0
+## Schinus patagonicus                       0
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 2 rows ]</code></pre>
+<p>Keep in mind that the standard setting is <code>drop = TRUE</code>
+for subsetting. So if the result isn’t a <code>matrix</code> anymore it
+is also not a <code>bipartite_web</code> by default.</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a>Safariland.web[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span>]</span></code></pre></div>
+<pre><code>## Aristotelia chilensis    Alstroemeria aurea   Schinus patagonicus 
+##                   673                     0                     0 
+##     Berberis darwinii       Rosa eglanteria 
+##                     0                     0</code></pre>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>Safariland.web[<span class="dv">5</span>, <span class="dv">3</span>]</span></code></pre></div>
+<pre><code>## [1] 6</code></pre>
+<p>To avoid this behaviour manually set <code>drop = FALSE</code>:</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a>Safariland.web[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span></code></pre></div>
+<pre><code>## &lt;bipartite_web object&gt;
+## Dimensions: 5 x 1 
+## -------------------------------------------------- 
+## Higher species attributes:
+##                         Family       Order id
+## Policana albopilosa Colletidae Hymenoptera  1
+## Lower species attributes:
+##                                 Family       Life.form Origin
+## Aristotelia chilensis    Eleocarpaceae Understory tree Native
+## Alstroemeria aurea    Alstroemeriaceae            Herb Native
+## Schinus patagonicus      Anacardiaceae Understory tree Native
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 2 rows ]
+## Meta attributes:
+## $type
+## [1] &quot;pollination&quot;
+## 
+## $start_year
+## [1] 1999
+## 
+## $end_year
+## [1] 2000
+## 
+## -------------------------------------------------- 
+## Matrix:
+##                       Policana albopilosa
+## Aristotelia chilensis                 673
+## Alstroemeria aurea                      0
+## Schinus patagonicus                     0
+## Berberis darwinii                       0
+## Rosa eglanteria                         0</code></pre>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a>Safariland.web[<span class="dv">5</span>, <span class="dv">3</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span></code></pre></div>
+<pre><code>## &lt;bipartite_web object&gt;
+## Dimensions: 1 x 1 
+## -------------------------------------------------- 
+## Higher species attributes:
+##                           Family       Order id
+## Ruizantheda mutabilis Halictidae Hymenoptera  3
+## Lower species attributes:
+##                   Family Life.form Origin
+## Rosa eglanteria Rosaceae     Shrub Exotic
+## Meta attributes:
+## $type
+## [1] &quot;pollination&quot;
+## 
+## $start_year
+## [1] 1999
+## 
+## $end_year
+## [1] 2000
+## 
+## -------------------------------------------------- 
+## Matrix:
+##                 Ruizantheda mutabilis
+## Rosa eglanteria                     6</code></pre>
+<p>Subsetting can also be done using row and column names:</p>
+<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" tabindex="-1"></a>Safariland.web[<span class="st">&quot;Rosa eglanteria&quot;</span>, <span class="st">&quot;Ruizantheda mutabilis&quot;</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span></code></pre></div>
+<pre><code>## &lt;bipartite_web object&gt;
+## Dimensions: 1 x 1 
+## -------------------------------------------------- 
+## Higher species attributes:
+##                           Family       Order id
+## Ruizantheda mutabilis Halictidae Hymenoptera  3
+## Lower species attributes:
+##                   Family Life.form Origin
+## Rosa eglanteria Rosaceae     Shrub Exotic
+## Meta attributes:
+## $type
+## [1] &quot;pollination&quot;
+## 
+## $start_year
+## [1] 1999
+## 
+## $end_year
+## [1] 2000
+## 
+## -------------------------------------------------- 
+## Matrix:
+##                 Ruizantheda mutabilis
+## Rosa eglanteria                     6</code></pre>
+<p>When subsetting <code>bipartite_webarray</code> objects single webs
+can be extracted as <code>bipartite_web</code> objects. Doing this
+combines the global and local attributes.</p>
+<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" tabindex="-1"></a>warray[, , <span class="st">&quot;vazarr&quot;</span>]</span></code></pre></div>
+<pre><code>## &lt;bipartite_web object&gt;
+## Dimensions: 10 x 41 
+## -------------------------------------------------- 
+## Higher species attributes:
+##                           Family      Order id
+## Acroceridae          Acroceridae    Diptera 27
+## Allograpta.Toxomerus   Syrphidae    Diptera  7
+## Anthaxia             Buprestidae Coleoptera  9
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 38 rows ]
+## Lower species attributes:
+##                                 Family       Life.form Origin
+## Alstroemeria aurea    Alstroemeriaceae            Herb Native
+## Aristotelia chilensis    Eleocarpaceae Understory tree Native
+## Berberis darwinii        Berberidaceae           Shrub Native
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 7 rows ]
+## Meta attributes:
+## $type
+## [1] &quot;pollinaton&quot;
+## 
+## $vazarr
+## list()
+## 
+## -------------------------------------------------- 
+## Matrix:
+##                          Acroceridae Allograpta.Toxomerus Anthaxia
+## Alstroemeria aurea                 1                    4        2
+##                          Bombus dahlbomii Bombus ruderatus Braconidae2
+## Alstroemeria aurea                      4               30           0
+##                          Braconidae3 Camponotus Chalepogenus caeruleus
+## Alstroemeria aurea                 0          0                      0
+##                          Chilicola1
+## Alstroemeria aurea                1
+##  [ reached &#39;max&#39; / getOption(&quot;max.print&quot;) -- omitted 9 rows and 31 columns ]</code></pre>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

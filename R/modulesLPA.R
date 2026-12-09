@@ -100,24 +100,28 @@ TRACE <- function(MATRIX) { return(sum(diag(MATRIX))) }
 
 ###############################################
 
-WEIGHTEDMODULARITY2 <- function(BMatrix,Matsum,redlabels,bluelabels) {
-  #see equation 9
-  UNIred = unique(redlabels)
-  Lred = length(UNIred)
-  UNIblu = unique(bluelabels)
-  Lblu = length(UNIblu)
-  LABELMAT1 = matrix(0,Lred,length(redlabels))
-  LABELMAT2 = matrix(0,length(bluelabels),Lblu)
-  
-  for(aa in 1:length(redlabels))
-    LABELMAT1[which(UNIred == redlabels[aa]),aa] = 1
-  
-  for(aa in 1:length(bluelabels))
-    LABELMAT2[aa,which(UNIblu == bluelabels[aa])] = 1
-  
-  return(TRACE(LABELMAT1 %*% BMatrix %*% LABELMAT2)/Matsum)
-  
+WEIGHTEDMODULARITY2 <- function(BMatrix, Matsum, redlabels, bluelabels) {
+  # speed improvement suggested by Sergio Estay, translated into original names by ChatGPT
+
+  UNIred = unique(redlabels[!is.na(redlabels)])
+  if (length(UNIred) == 0) return(0)
+
+  # Sum BMatrix rows belonging to each red module.
+  LABELMAT1 = rowsum(
+    BMatrix[!is.na(redlabels), , drop = FALSE],
+    match(redlabels[!is.na(redlabels)], UNIred),
+    reorder = FALSE
+  )
+
+  # Match each blue label to the corresponding grouped red label.
+  aa = match(bluelabels, UNIred)
+  CHECK_BLUE = which(!is.na(aa))
+
+  return(
+    sum(LABELMAT1[cbind(aa[CHECK_BLUE], CHECK_BLUE)]) / Matsum
+  )
 }
+
 
 ###############################################
 
@@ -130,66 +134,78 @@ DIVISION <- function(redlabels,bluelabels) {
 
 ###############################################
 
-StageTwo_LPAwbdash <- function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum,redlabels,bluelabels, Qb_now) {
-  
-  divisionsFound = DIVISION(redlabels,bluelabels)
+StageTwo_LPAwbdash <- function(row_marginals, col_marginals, MATRIX,
+                              BMatrix, Matsum, redlabels, bluelabels,
+                              Qb_now) {
+  Qb_now = WEIGHTEDMODULARITY2(BMatrix, Matsum, redlabels, bluelabels)
+  divisionsFound = DIVISION(redlabels, bluelabels)
   NUMdiv = length(divisionsFound)
   IterateFlag = 1
-  while(IterateFlag == 1) {
+
+  while (IterateFlag == 1) {
     CombinedDivisionsThisTime = 0
-    if(NUMdiv > 1) {
-      for(div1check in 1:(NUMdiv-1)) {
+    if (NUMdiv > 1) {
+      # Include one-sided labels, but only consider shared labels for merging.
+      UNIred = unique(c(divisionsFound, redlabels, bluelabels))
+      UNIred = UNIred[!is.na(UNIred)]
+      ri = match(redlabels, UNIred)
+      ci = match(bluelabels, UNIred)
+      S = matrix(0, length(UNIred), length(UNIred))
+      Rk = rowsum(BMatrix[!is.na(ri), , drop = FALSE],
+                  ri[!is.na(ri)], reorder = TRUE)
+      for (aa in seq_along(UNIred)) {
+        CHECK_BLUE = which(ci == aa)
+        if (length(CHECK_BLUE) > 0) {
+          S[as.integer(rownames(Rk)), aa] =
+            rowSums(Rk[, CHECK_BLUE, drop = FALSE])
+        }
+      }
+      Qb_now = sum(diag(S)) / Matsum
+      gain = function(x, y) {
+        if (x == y) 0 else (S[x, y] + S[y, x]) / Matsum
+      }
+
+      for (div1check in 1:(NUMdiv - 1)) {
         Mod1 = divisionsFound[div1check]
-        for(div2check in (div1check+1):NUMdiv) {
-          CHECK_RED = redlabels
-          CHECK_RED[which(redlabels==Mod1)] = divisionsFound[div2check]
-          CHECK_BLUE = bluelabels
-          CHECK_BLUE[which(bluelabels==Mod1)] = divisionsFound[div2check]
-          
-          
-          QQ = WEIGHTEDMODULARITY2(BMatrix,Matsum,CHECK_RED,CHECK_BLUE)			
-          if(QQ > Qb_now) { #If a division will improve modularity - find the best way to do this
+        for (div2check in (div1check + 1):NUMdiv) {
+          QQ = Qb_now + gain(div1check, div2check)
+          if (QQ > Qb_now) {
             FoundBetter = 0
-            for(aa in 1:NUMdiv) {
-              CHECK_RED2 = redlabels
-              CHECK_RED2[which(redlabels==divisionsFound[aa])] = Mod1
-              CHECK_BLUE2 = bluelabels
-              CHECK_BLUE2[which(bluelabels==divisionsFound[aa])] = Mod1
-              if(WEIGHTEDMODULARITY2(BMatrix,Matsum,CHECK_RED2,CHECK_BLUE2) > QQ) {
+            for (aa in 1:NUMdiv) {
+              if (Qb_now + gain(aa, div1check) > QQ ||
+                  Qb_now + gain(aa, div2check) > QQ) {
                 FoundBetter = 1
-              }
-              CHECK_RED2 = redlabels
-              CHECK_RED2[which(redlabels==divisionsFound[aa])] = divisionsFound[div2check]
-              CHECK_BLUE2 = bluelabels
-              CHECK_BLUE2[which(bluelabels==divisionsFound[aa])] = divisionsFound[div2check]
-              if(WEIGHTEDMODULARITY2(BMatrix,Matsum,CHECK_RED2,CHECK_BLUE2) > QQ) {
-                FoundBetter = 1
+                break
               }
             }
-            if(FoundBetter == 0) { #If no better configuration found - JOIN.
-              redlabels = CHECK_RED
-              bluelabels = CHECK_BLUE
+            if (FoundBetter == 0) {
+              redlabels[which(redlabels == Mod1)] = divisionsFound[div2check]
+              bluelabels[which(bluelabels == Mod1)] = divisionsFound[div2check]
+              S[div2check, ] = S[div2check, ] + S[div1check, ]
+              S[div1check, ] = 0
+              S[, div2check] = S[, div2check] + S[, div1check]
+              S[, div1check] = 0
+              Qb_now = QQ
               CombinedDivisionsThisTime = CombinedDivisionsThisTime + 1
             }
           }
         }
       }
-      if(CombinedDivisionsThisTime == 0) {#If no divisions were joined move on
-        IterateFlag = 0
-      }
+      if (CombinedDivisionsThisTime == 0) IterateFlag = 0
+    } else {
+      IterateFlag = 0
     }
-    else {
-      IterateFlag = 0		
-    }
-    
-    outlist=StageOne_LPAwbdash(row_marginals,col_marginals,MATRIX,BMatrix,Matsum,redlabels,bluelabels)  ##
+
+    outlist = StageOne_LPAwbdash(
+      row_marginals, col_marginals, MATRIX, BMatrix,
+      Matsum, redlabels, bluelabels
+    )
     redlabels = outlist[[1]]
     bluelabels = outlist[[2]]
     Qb_now = outlist[[3]]
-    divisionsFound = DIVISION(redlabels,bluelabels)
+    divisionsFound = DIVISION(redlabels, bluelabels)
     NUMdiv = length(divisionsFound)
   }
-  
   return(list(redlabels, bluelabels, Qb_now))
 }
 
@@ -244,6 +260,15 @@ StageOne_LPAwbdash <- function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum
 ###############################################
 
 LOCALMAXIMISATION <-  function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum,redlabels,bluelabels,TotalRedDegrees,TotalBlueDegrees) {
+  # Correction in `LOCALMAXIMISATION()`; this matters because Stage Two calls Stage One, 
+  # which calls `LOCALMAXIMISATION()`.
+  # When a local-optimization pass fails to improve modularity, the existing code 
+  # restores the previous labels but "does not restore their score". The returned 
+  # labels and `Qb_now` can therefore disagree.
+  # In its existing rollback block, added the indicated line "changed"
+  # ChatGPT
+  
+  
   
   #Find score for current partition
   QbAfter = WEIGHTEDMODULARITY2(BMatrix,Matsum,redlabels,bluelabels)
@@ -251,7 +276,7 @@ LOCALMAXIMISATION <-  function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum
   if(is.na(QbAfter)) { QbAfter = -999 }
   
   IterateFlag = 1
-  while(IterateFlag == 1) {
+  while (IterateFlag == 1) {
     #Save old information
     QbBefore = QbAfter
     old_redlabels = redlabels
@@ -262,13 +287,13 @@ LOCALMAXIMISATION <-  function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum
     #Update Blue Nodes using red node information (see equation 10)
     bluelabelchoices = unique(redlabels)
     
-    for(bb in 1:length(bluelabels)) {
-      if(is.na(bluelabels[bb]) == FALSE) {
+    for (bb in 1:length(bluelabels)) {
+      if (is.na(bluelabels[bb]) == FALSE) {
         TotalBlueDegrees[bluelabels[bb]] = TotalBlueDegrees[bluelabels[bb]] - col_marginals[bb] 
       }
       changebluelabeltest = rep(NA,length(bluelabelchoices))
       
-      for(ww in 1:length(bluelabelchoices)) {
+      for (ww in 1:length(bluelabelchoices)) {
         changebluelabeltest[ww] = sum( (redlabels == bluelabelchoices[ww]) * MATRIX[,bb])  -  col_marginals[bb]*TotalRedDegrees[bluelabelchoices[ww]]/Matsum 
       }
       
@@ -289,12 +314,12 @@ LOCALMAXIMISATION <-  function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum
     redlabelchoices = unique(bluelabels)
     
     
-    for(aa in 1:length(redlabels)) {
+    for (aa in 1:length(redlabels)) {
       TotalRedDegrees[redlabels[aa]] = TotalRedDegrees[redlabels[aa]] - row_marginals[aa]
       changeredlabeltest = rep(NA,length(redlabelchoices))
       
-      for(ww in 1:length(redlabelchoices)) {
-        changeredlabeltest[ww] = sum( (bluelabels == redlabelchoices[ww]) * MATRIX[aa,])  -  row_marginals[aa]*TotalBlueDegrees[redlabelchoices[ww]]/Matsum  
+      for (ww in 1:length(redlabelchoices)) {
+        changeredlabeltest[ww] = sum( (bluelabels == redlabelchoices[ww]) * MATRIX[aa,])  -  row_marginals[aa] * TotalBlueDegrees[redlabelchoices[ww]]/Matsum  
       }
       
       #assign new label based on maximisation of above condition
@@ -302,7 +327,7 @@ LOCALMAXIMISATION <-  function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum
       newlabelindex = labels[sample(1:length(labels),1)]
       redlabels[aa] = redlabelchoices[newlabelindex[1]]
       
-      if(redlabels[aa] > length(TotalRedDegrees)) {
+      if (redlabels[aa] > length(TotalRedDegrees)) {
         TotalRedDegrees[redlabels[aa]] = 0
       }
       TotalRedDegrees[redlabels[aa]] = TotalRedDegrees[redlabels[aa]] + row_marginals[aa]
@@ -315,14 +340,15 @@ LOCALMAXIMISATION <-  function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum
     #If this modularity is not as good as previous stop iterating and
     #use that previous best information
     
-    if(QbAfter <= QbBefore) {
+    if (QbAfter <= QbBefore) {
       redlabels = old_redlabels
       bluelabels = old_bluelabels
       TotalRedDegrees = old_TRD
       TotalBlueDegrees = old_TBD
+      QbAfter = QbBefore  # ADDED: restore the score with the labels.
       IterateFlag = 0
     }
-    
+
   }
   
   Qb_now = QbAfter
@@ -341,6 +367,7 @@ LOCALMAXIMISATION <-  function(row_marginals,col_marginals,MATRIX,BMatrix,Matsum
 convert2moduleWeb <- function(MATRIX, MODINFO){
   #NET - network biadjacency matrix
   #MODINFO - output from running LPA_wb_plus or Exhaustive_LPA_wb_plus , contains
+  MATRIX <- as.matrix(MATRIX)
   
   #if names are NULL - assign names to network
   if (is.null(rownames(MATRIX)))
